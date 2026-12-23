@@ -49,12 +49,6 @@
       to   { background: #ef4444; }
     }
 
-    @keyframes countBump {
-      0%   { transform: scale(1); }
-      40%  { transform: scale(0.92); }
-      100% { transform: scale(1); }
-    }
-
     .app {
       width: 100%;
       max-width: 480px;
@@ -143,43 +137,31 @@
       margin-bottom: 10px;
     }
 
-    /* Native button styled cleanly as the clickable counter area */
-    #counterClick {
-      display: block;
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: inherit;
-      font-family: inherit;
-      text-align: center;
+    .counter-click {
       cursor: pointer;
-      touch-action: manipulation;
       user-select: none;
       -webkit-user-select: none;
-      -webkit-tap-highlight-color: transparent;
       border-radius: 18px;
-      padding: 12px 12px 14px;
-      margin: 0 0 14px;
-      position: relative;
-      z-index: 2;
+      padding: 10px 12px 12px;
+      margin: 0 -12px 14px;
       transition: transform 0.08s ease, background 0.15s ease;
     }
 
-    #counterClick:hover {
+    .counter-click:hover {
       background: rgba(15, 23, 42, 0.04);
     }
 
-    #counterClick:active {
+    .counter-click:active {
       transform: scale(0.97);
     }
 
-    #counterClick:focus-visible {
+    .counter-click:focus-visible {
       outline: 2px solid var(--primary);
       outline-offset: 2px;
     }
 
-    body.alarm #counterClick:hover,
-    body.alarm-silenced #counterClick:hover {
+    body.alarm .counter-click:hover,
+    body.alarm-silenced .counter-click:hover {
       background: rgba(255, 255, 255, 0.08);
     }
 
@@ -202,11 +184,6 @@
       margin: 8px 0 6px;
       font-variant-numeric: tabular-nums;
       color: var(--text);
-      display: inline-block;
-    }
-
-    .big-count.bump {
-      animation: countBump 0.18s ease;
     }
 
     .big-count.low {
@@ -232,7 +209,7 @@
     .click-hint {
       font-size: 12px;
       color: var(--muted);
-      opacity: 0.8;
+      opacity: 0.75;
       margin-top: 6px;
     }
 
@@ -283,7 +260,6 @@
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      touch-action: manipulation;
       transition: transform 0.08s ease, opacity 0.15s ease;
     }
 
@@ -410,17 +386,19 @@
 
     <div class="alarm-banner" id="alarmBanner" hidden>Refill Needed!</div>
 
-    <!-- Single native button so clicking/tapping anywhere on the number or words lowers count by 1 -->
-    <button
-      type="button"
+    <div
+      class="counter-click"
       id="counterClick"
-      aria-label="Paper remaining counter. Click to subtract 1 圈"
+      role="button"
+      tabindex="0"
+      aria-label="Click to subtract 1 圈"
+      title="Click to subtract 1 圈"
     >
-      <span class="label" style="display:block;">Paper Remaining</span>
-      <span class="big-count" id="countDisplay">10</span>
-      <span class="unit" id="maxLabel" style="display:block;">圈 left (out of 10)</span>
-      <span class="click-hint" id="clickHint" style="display:block;">Click to -1 圈</span>
-    </button>
+      <div class="label">Paper Remaining</div>
+      <div class="big-count" id="countDisplay">10</div>
+      <div class="unit" id="maxLabel">圈 left (out of 10)</div>
+      <div class="click-hint" id="clickHint">Click to -1 圈</div>
+    </div>
 
     <div class="alarm-controls" id="alarmControls" hidden>
       <button class="btn btn-outline-white" id="silenceBtn" type="button">Silence Alarm</button>
@@ -496,7 +474,6 @@
     const demoMinus2 = document.getElementById('demoMinus2');
     const demoZero = document.getElementById('demoZero');
 
-    // --- State ---
     let mode = 'demo'; // 'demo' | 'live'
     let espUrl = '';
     let maxSpins = 10;
@@ -506,7 +483,7 @@
     let remaining = 10;
     let silenced = false;
 
-    // Tracks manual clicks while connected so /data polling won't overwrite them
+    // Tracks manual clicks while connected so /data polling won't undo them
     let espTotalSpins = 0;
     let espShortUses = 0;
     let espLongUses = 0;
@@ -542,42 +519,34 @@
     }
 
     function ensureAudio() {
-      try {
-        if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (Ctx) audioCtx = new Ctx();
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-        if (audioCtx && audioCtx.state === 'running') {
-          soundBtn.textContent = 'Sound: Ready';
-        }
-      } catch (e) {
-        // Ignore audio errors so counter always works
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      if (audioCtx && audioCtx.state === 'running') {
+        soundBtn.textContent = 'Sound: Ready';
       }
     }
 
     function playBeepPair() {
-      try {
-        if (!audioCtx || audioCtx.state !== 'running') return;
-        const now = audioCtx.currentTime;
-        [880, 660].forEach((freq, i) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(freq, now + i * 0.22);
-          gain.gain.setValueAtTime(0.001, now + i * 0.22);
-          gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.22 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.22 + 0.19);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + i * 0.22);
-          osc.stop(now + i * 0.22 + 0.2);
-        });
-      } catch (e) {
-        // Ignore audio playback errors
-      }
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
+      [880, 660].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, now + i * 0.22);
+        gain.gain.setValueAtTime(0.001, now + i * 0.22);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.22 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.22 + 0.19);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.22);
+        osc.stop(now + i * 0.22 + 0.2);
+      });
     }
 
     function startAlarmSound() {
@@ -591,13 +560,6 @@
         clearInterval(alarmTimer);
         alarmTimer = null;
       }
-    }
-
-    function triggerCountBump() {
-      countDisplay.classList.remove('bump');
-      // Force reflow so rapid clicks replay the animation immediately
-      void countDisplay.offsetWidth;
-      countDisplay.classList.add('bump');
     }
 
     function updateAlarmState() {
@@ -640,23 +602,22 @@
       updateAlarmState();
     }
 
-    // ALWAYS update counter state and render() FIRST, then unlock/handle audio
     function subtractOne() {
-      if (remaining > 0) {
-        if (mode === 'live') {
-          manualOffset += 1;
-          totalSpins = espTotalSpins + manualOffset;
-          shortUses = espShortUses + manualOffset;
-          longUses = espLongUses;
-        } else {
-          totalSpins += 1;
-          shortUses += 1;
-        }
-        remaining = Math.max(0, maxSpins - totalSpins);
-        render();
-        triggerCountBump();
-      }
       ensureAudio();
+      if (remaining <= 0) return;
+
+      if (mode === 'live') {
+        manualOffset += 1;
+        totalSpins = espTotalSpins + manualOffset;
+        shortUses = espShortUses + manualOffset;
+        longUses = espLongUses;
+      } else {
+        totalSpins += 1;
+        shortUses += 1;
+      }
+
+      remaining = Math.max(0, maxSpins - totalSpins);
+      render();
     }
 
     function normalizeEspUrl(raw) {
@@ -732,6 +693,7 @@
     }
 
     function connectToEsp() {
+      ensureAudio();
       const cleaned = normalizeEspUrl(espUrlInput.value);
       if (!cleaned) {
         setMsg('Please enter your ESP32 IP address first (e.g. 192.168.1.105).', 'error');
@@ -756,7 +718,6 @@
       setBadge('Connecting...', 'retry');
       setMsg(`Connecting to ${espUrl}/data ...`);
       pollOnce();
-      ensureAudio();
     }
 
     function switchToDemo() {
@@ -773,6 +734,7 @@
     }
 
     async function refillRoll() {
+      ensureAudio();
       const newMax = parseInt(maxInput.value, 10);
       if (isNaN(newMax) || newMax < 1) {
         setMsg('Roll size must be at least 1 圈.', 'error');
@@ -792,7 +754,6 @@
         silenced = false;
         setMsg(`Demo roll refilled to ${newMax} 圈.`, 'ok');
         render();
-        ensureAudio();
         return;
       }
 
@@ -826,15 +787,20 @@
           pollTimer = setTimeout(pollOnce, 400);
         }
       }
-      ensureAudio();
     }
 
     // Unlock browser audio on first tap/click anywhere
     document.addEventListener('pointerdown', ensureAudio, { once: true });
     soundBtn.addEventListener('click', ensureAudio);
 
-    // Click or tap anywhere on the middle counter button to subtract 1
+    // Click or press Enter/Space on the middle counter block to subtract 1
     counterClick.addEventListener('click', subtractOne);
+    counterClick.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        subtractOne();
+      }
+    });
 
     connectBtn.addEventListener('click', connectToEsp);
     espUrlInput.addEventListener('keydown', (e) => {
@@ -852,22 +818,21 @@
     demoMinus1.addEventListener('click', subtractOne);
 
     demoMinus2.addEventListener('click', () => {
+      ensureAudio();
       if (remaining > 0) {
         totalSpins += 2;
         longUses += 1;
         remaining = Math.max(0, maxSpins - totalSpins);
         render();
-        triggerCountBump();
       }
-      ensureAudio();
     });
 
     demoZero.addEventListener('click', () => {
+      ensureAudio();
       totalSpins = maxSpins;
       remaining = 0;
       silenced = false;
       render();
-      ensureAudio();
     });
 
     loadSavedUrl();
