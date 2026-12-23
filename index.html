@@ -137,34 +137,6 @@
       margin-bottom: 10px;
     }
 
-    .counter-click {
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      border-radius: 18px;
-      padding: 10px 12px 12px;
-      margin: 0 -12px 14px;
-      transition: transform 0.08s ease, background 0.15s ease;
-    }
-
-    .counter-click:hover {
-      background: rgba(15, 23, 42, 0.04);
-    }
-
-    .counter-click:active {
-      transform: scale(0.97);
-    }
-
-    .counter-click:focus-visible {
-      outline: 2px solid var(--primary);
-      outline-offset: 2px;
-    }
-
-    body.alarm .counter-click:hover,
-    body.alarm-silenced .counter-click:hover {
-      background: rgba(255, 255, 255, 0.08);
-    }
-
     .label {
       font-size: 15px;
       font-weight: 600;
@@ -199,18 +171,12 @@
       font-size: 19px;
       font-weight: 600;
       color: var(--muted);
+      margin-bottom: 16px;
     }
 
     body.alarm .unit,
     body.alarm-silenced .unit {
       color: rgba(255, 255, 255, 0.9);
-    }
-
-    .click-hint {
-      font-size: 12px;
-      color: var(--muted);
-      opacity: 0.75;
-      margin-top: 6px;
     }
 
     .stats {
@@ -385,20 +351,9 @@
     </div>
 
     <div class="alarm-banner" id="alarmBanner" hidden>Refill Needed!</div>
-
-    <div
-      class="counter-click"
-      id="counterClick"
-      role="button"
-      tabindex="0"
-      aria-label="Click to subtract 1 圈"
-      title="Click to subtract 1 圈"
-    >
-      <div class="label">Paper Remaining</div>
-      <div class="big-count" id="countDisplay">10</div>
-      <div class="unit" id="maxLabel">圈 left (out of 10)</div>
-      <div class="click-hint" id="clickHint">Click to -1 圈</div>
-    </div>
+    <div class="label">Paper Remaining</div>
+    <div class="big-count" id="countDisplay">10</div>
+    <div class="unit" id="maxLabel">圈 left (out of 10)</div>
 
     <div class="alarm-controls" id="alarmControls" hidden>
       <button class="btn btn-outline-white" id="silenceBtn" type="button">Silence Alarm</button>
@@ -453,10 +408,8 @@
     const statusText = document.getElementById('statusText');
     const soundBtn = document.getElementById('soundBtn');
     const alarmBanner = document.getElementById('alarmBanner');
-    const counterClick = document.getElementById('counterClick');
     const countDisplay = document.getElementById('countDisplay');
     const maxLabel = document.getElementById('maxLabel');
-    const clickHint = document.getElementById('clickHint');
     const alarmControls = document.getElementById('alarmControls');
     const silenceBtn = document.getElementById('silenceBtn');
     const refillAlarmBtn = document.getElementById('refillAlarmBtn');
@@ -482,12 +435,6 @@
     let longUses = 0;
     let remaining = 10;
     let silenced = false;
-
-    // Tracks manual clicks while connected so /data polling won't undo them
-    let espTotalSpins = 0;
-    let espShortUses = 0;
-    let espLongUses = 0;
-    let manualOffset = 0;
 
     let audioCtx = null;
     let alarmTimer = null;
@@ -595,29 +542,10 @@
     function render() {
       countDisplay.textContent = remaining;
       maxLabel.textContent = `圈 left (out of ${maxSpins})`;
-      clickHint.hidden = remaining <= 0;
       usedStat.textContent = `${totalSpins} 圈`;
       shortStat.textContent = shortUses;
       longStat.textContent = longUses;
       updateAlarmState();
-    }
-
-    function subtractOne() {
-      ensureAudio();
-      if (remaining <= 0) return;
-
-      if (mode === 'live') {
-        manualOffset += 1;
-        totalSpins = espTotalSpins + manualOffset;
-        shortUses = espShortUses + manualOffset;
-        longUses = espLongUses;
-      } else {
-        totalSpins += 1;
-        shortUses += 1;
-      }
-
-      remaining = Math.max(0, maxSpins - totalSpins);
-      render();
     }
 
     function normalizeEspUrl(raw) {
@@ -657,24 +585,13 @@
         const d = await res.json();
         if (mySession !== sessionId) return;
 
-        const newEspTotal = Number(d.spins ?? 0);
-        const newEspShort = Number(d.short ?? 0);
-        const newEspLong = Number(d.long ?? 0);
-
-        // If the ESP32 was reset externally, clear local manual clicks
-        if (newEspTotal < espTotalSpins) {
-          manualOffset = 0;
-        }
-
         maxSpins = Number(d.max ?? maxSpins);
-        espTotalSpins = newEspTotal;
-        espShortUses = newEspShort;
-        espLongUses = newEspLong;
-
-        totalSpins = espTotalSpins + manualOffset;
-        shortUses = espShortUses + manualOffset;
-        longUses = espLongUses;
-        remaining = Math.max(0, maxSpins - totalSpins);
+        totalSpins = Number(d.spins ?? 0);
+        shortUses = Number(d.short ?? 0);
+        longUses = Number(d.long ?? 0);
+        remaining = typeof d.remaining === 'number'
+          ? Math.max(0, d.remaining)
+          : Math.max(0, maxSpins - totalSpins);
 
         setBadge('ESP32 Live', 'live');
         setMsg(`Synced with ${espUrl}`, 'ok');
@@ -705,10 +622,6 @@
       }
 
       stopPolling();
-      manualOffset = 0;
-      espTotalSpins = 0;
-      espShortUses = 0;
-      espLongUses = 0;
       espUrl = cleaned;
       espUrlInput.value = cleaned;
       saveUrl(cleaned);
@@ -722,10 +635,6 @@
 
     function switchToDemo() {
       stopPolling();
-      manualOffset = 0;
-      espTotalSpins = 0;
-      espShortUses = 0;
-      espLongUses = 0;
       mode = 'demo';
       demoControls.hidden = false;
       disconnectBtn.hidden = true;
@@ -742,10 +651,6 @@
       }
 
       if (mode === 'demo') {
-        manualOffset = 0;
-        espTotalSpins = 0;
-        espShortUses = 0;
-        espLongUses = 0;
         maxSpins = newMax;
         totalSpins = 0;
         shortUses = 0;
@@ -766,10 +671,6 @@
           method: 'POST'
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        manualOffset = 0;
-        espTotalSpins = 0;
-        espShortUses = 0;
-        espLongUses = 0;
         maxSpins = newMax;
         totalSpins = 0;
         shortUses = 0;
@@ -793,15 +694,6 @@
     document.addEventListener('pointerdown', ensureAudio, { once: true });
     soundBtn.addEventListener('click', ensureAudio);
 
-    // Click or press Enter/Space on the middle counter block to subtract 1
-    counterClick.addEventListener('click', subtractOne);
-    counterClick.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        subtractOne();
-      }
-    });
-
     connectBtn.addEventListener('click', connectToEsp);
     espUrlInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') connectToEsp();
@@ -815,7 +707,15 @@
     refillBtn.addEventListener('click', refillRoll);
     refillAlarmBtn.addEventListener('click', refillRoll);
 
-    demoMinus1.addEventListener('click', subtractOne);
+    demoMinus1.addEventListener('click', () => {
+      ensureAudio();
+      if (remaining > 0) {
+        totalSpins += 1;
+        shortUses += 1;
+        remaining = Math.max(0, maxSpins - totalSpins);
+        render();
+      }
+    });
 
     demoMinus2.addEventListener('click', () => {
       ensureAudio();
