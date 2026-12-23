@@ -218,3 +218,525 @@
       gap: 10px;
       margin-bottom: 18px;
     }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-white {
+      background: #ffffff;
+      color: #b91c1c;
+      flex: 1;
+    }
+
+    .btn-outline-white {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      flex: 1;
+    }
+
+    .btn-soft {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 14px;
+      padding: 10px 12px;
+    }
+
+    .btn-danger-soft {
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 14px;
+      padding: 10px 12px;
+    }
+
+    .section {
+      text-align: left;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      margin-top: 16px;
+    }
+
+    body.alarm .section,
+    body.alarm-silenced .section {
+      border-top-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    body.alarm .section-title,
+    body.alarm-silenced .section-title {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 12px;
+      font-size: 15px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+    }
+
+    input[type="number"] {
+      max-width: 96px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .demo-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .msg {
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    .msg.error { color: #dc2626; font-weight: 600; }
+    .msg.ok { color: #15803d; font-weight: 600; }
+
+    body.alarm .msg,
+    body.alarm-silenced .msg {
+      color: #ffffff;
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="top-bar">
+      <div class="pill demo" id="statusBadge">
+        <span class="dot"></span>
+        <span id="statusText">Demo Mode</span>
+      </div>
+      <button class="sound-btn" id="soundBtn" type="button">Sound: Tap to enable</button>
+    </div>
+
+    <div class="alarm-banner" id="alarmBanner" hidden>Refill Needed!</div>
+    <div class="label">Paper Remaining</div>
+    <div class="big-count" id="countDisplay">10</div>
+    <div class="unit" id="maxLabel">圈 left (out of 10)</div>
+
+    <div class="alarm-controls" id="alarmControls" hidden>
+      <button class="btn btn-outline-white" id="silenceBtn" type="button">Silence Alarm</button>
+      <button class="btn btn-white" id="refillAlarmBtn" type="button">Refill / Reset</button>
+    </div>
+
+    <div class="stats">
+      <div>
+        <div class="stat-title">Used</div>
+        <div class="stat-val" id="usedStat">0 圈</div>
+      </div>
+      <div>
+        <div class="stat-title">Short (1圈)</div>
+        <div class="stat-val" id="shortStat">0</div>
+      </div>
+      <div>
+        <div class="stat-title">Long (2圈)</div>
+        <div class="stat-val" id="longStat">0</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Connect to ESP32-S3</div>
+      <div class="row">
+        <input id="espUrlInput" type="text" placeholder="e.g. 192.168.1.105" />
+        <button class="btn btn-primary" id="connectBtn" type="button">Connect</button>
+        <button class="btn btn-soft" id="disconnectBtn" type="button" hidden>Demo</button>
+      </div>
+      <div class="msg" id="msgBox">Enter the IP shown in Arduino Serial Monitor (same 2.4 GHz Wi-Fi).</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Roll Size &amp; Refill</div>
+      <div class="row">
+        <input id="maxInput" type="number" min="1" max="999" value="10" aria-label="Full roll spins" />
+        <button class="btn btn-primary" id="refillBtn" type="button" style="flex:1;">Refill / Reset Roll</button>
+      </div>
+    </div>
+
+    <div class="section" id="demoControls">
+      <div class="section-title">Demo Test Buttons</div>
+      <div class="demo-row">
+        <button class="btn btn-soft" id="demoMinus1" type="button">-1 圈</button>
+        <button class="btn btn-soft" id="demoMinus2" type="button">-2 圈</button>
+        <button class="btn btn-danger-soft" id="demoZero" type="button">Test 0</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const statusBadge = document.getElementById('statusBadge');
+    const statusText = document.getElementById('statusText');
+    const soundBtn = document.getElementById('soundBtn');
+    const alarmBanner = document.getElementById('alarmBanner');
+    const countDisplay = document.getElementById('countDisplay');
+    const maxLabel = document.getElementById('maxLabel');
+    const alarmControls = document.getElementById('alarmControls');
+    const silenceBtn = document.getElementById('silenceBtn');
+    const refillAlarmBtn = document.getElementById('refillAlarmBtn');
+    const usedStat = document.getElementById('usedStat');
+    const shortStat = document.getElementById('shortStat');
+    const longStat = document.getElementById('longStat');
+    const espUrlInput = document.getElementById('espUrlInput');
+    const connectBtn = document.getElementById('connectBtn');
+    const disconnectBtn = document.getElementById('disconnectBtn');
+    const msgBox = document.getElementById('msgBox');
+    const maxInput = document.getElementById('maxInput');
+    const refillBtn = document.getElementById('refillBtn');
+    const demoControls = document.getElementById('demoControls');
+    const demoMinus1 = document.getElementById('demoMinus1');
+    const demoMinus2 = document.getElementById('demoMinus2');
+    const demoZero = document.getElementById('demoZero');
+
+    let mode = 'demo'; // 'demo' | 'live'
+    let espUrl = '';
+    let maxSpins = 10;
+    let totalSpins = 0;
+    let shortUses = 0;
+    let longUses = 0;
+    let remaining = 10;
+    let silenced = false;
+
+    let audioCtx = null;
+    let alarmTimer = null;
+    let pollTimer = null;
+    let activeController = null;
+    let sessionId = 0;
+
+    function loadSavedUrl() {
+      try {
+        const saved = localStorage.getItem('esp32_dispenser_url');
+        if (saved) espUrlInput.value = saved;
+      } catch (e) {}
+    }
+
+    function saveUrl(url) {
+      try {
+        localStorage.setItem('esp32_dispenser_url', url);
+      } catch (e) {}
+    }
+
+    function setMsg(text, type = '') {
+      msgBox.textContent = text;
+      msgBox.className = type ? 'msg ' + type : 'msg';
+    }
+
+    function setBadge(text, stateClass) {
+      statusText.textContent = text;
+      statusBadge.className = 'pill ' + stateClass;
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      if (audioCtx && audioCtx.state === 'running') {
+        soundBtn.textContent = 'Sound: Ready';
+      }
+    }
+
+    function playBeepPair() {
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
+      [880, 660].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, now + i * 0.22);
+        gain.gain.setValueAtTime(0.001, now + i * 0.22);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.22 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.22 + 0.19);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.22);
+        osc.stop(now + i * 0.22 + 0.2);
+      });
+    }
+
+    function startAlarmSound() {
+      if (alarmTimer) return;
+      playBeepPair();
+      alarmTimer = setInterval(playBeepPair, 900);
+    }
+
+    function stopAlarmSound() {
+      if (alarmTimer) {
+        clearInterval(alarmTimer);
+        alarmTimer = null;
+      }
+    }
+
+    function updateAlarmState() {
+      if (remaining > 0) {
+        silenced = false;
+        stopAlarmSound();
+        document.body.classList.remove('alarm', 'alarm-silenced');
+        alarmBanner.hidden = true;
+        alarmControls.hidden = true;
+        countDisplay.classList.toggle('low', remaining <= 2);
+        return;
+      }
+
+      countDisplay.classList.remove('low');
+      alarmBanner.hidden = false;
+      alarmControls.hidden = false;
+
+      if (silenced) {
+        stopAlarmSound();
+        document.body.classList.remove('alarm');
+        document.body.classList.add('alarm-silenced');
+        silenceBtn.disabled = true;
+        silenceBtn.textContent = 'Alarm Silenced';
+      } else {
+        document.body.classList.add('alarm');
+        document.body.classList.remove('alarm-silenced');
+        silenceBtn.disabled = false;
+        silenceBtn.textContent = 'Silence Alarm';
+        startAlarmSound();
+      }
+    }
+
+    function render() {
+      countDisplay.textContent = remaining;
+      maxLabel.textContent = `圈 left (out of ${maxSpins})`;
+      usedStat.textContent = `${totalSpins} 圈`;
+      shortStat.textContent = shortUses;
+      longStat.textContent = longUses;
+      updateAlarmState();
+    }
+
+    function normalizeEspUrl(raw) {
+      let url = raw.trim();
+      if (!url) return '';
+      if (!/^https?:\/\//i.test(url)) {
+        url = 'http://' + url;
+      }
+      return url.replace(/\/+(data|reset)\/?$/i, '').replace(/\/+$/, '');
+    }
+
+    function stopPolling() {
+      sessionId++;
+      if (pollTimer) {
+        clearTimeout(pollTimer);
+        pollTimer = null;
+      }
+      if (activeController) {
+        activeController.abort();
+        activeController = null;
+      }
+    }
+
+    async function pollOnce() {
+      if (mode !== 'live' || !espUrl) return;
+      const mySession = sessionId;
+      const controller = new AbortController();
+      activeController = controller;
+      const timeout = setTimeout(() => controller.abort(), 2500);
+
+      try {
+        const res = await fetch(`${espUrl}/data`, {
+          cache: 'no-store',
+          signal: controller.signal
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const d = await res.json();
+        if (mySession !== sessionId) return;
+
+        maxSpins = Number(d.max ?? maxSpins);
+        totalSpins = Number(d.spins ?? 0);
+        shortUses = Number(d.short ?? 0);
+        longUses = Number(d.long ?? 0);
+        remaining = typeof d.remaining === 'number'
+          ? Math.max(0, d.remaining)
+          : Math.max(0, maxSpins - totalSpins);
+
+        setBadge('ESP32 Live', 'live');
+        setMsg(`Synced with ${espUrl}`, 'ok');
+        render();
+      } catch (err) {
+        if (mySession !== sessionId) return;
+        setBadge('Reconnecting', 'retry');
+        setMsg(`Can't reach ${espUrl}/data — check Wi-Fi, IP, or allow local network access.`, 'error');
+      } finally {
+        clearTimeout(timeout);
+        if (activeController === controller) activeController = null;
+        if (mySession === sessionId && mode === 'live') {
+          pollTimer = setTimeout(pollOnce, 1000);
+        }
+      }
+    }
+
+    function connectToEsp() {
+      ensureAudio();
+      const cleaned = normalizeEspUrl(espUrlInput.value);
+      if (!cleaned) {
+        setMsg('Please enter your ESP32 IP address first (e.g. 192.168.1.105).', 'error');
+        return;
+      }
+      if (window.location.protocol === 'https:' && cleaned.startsWith('http://')) {
+        setMsg('Open this file directly from your Mac (file://) — HTTPS pages block HTTP ESP32 devices.', 'error');
+        return;
+      }
+
+      stopPolling();
+      espUrl = cleaned;
+      espUrlInput.value = cleaned;
+      saveUrl(cleaned);
+      mode = 'live';
+      demoControls.hidden = true;
+      disconnectBtn.hidden = false;
+      setBadge('Connecting...', 'retry');
+      setMsg(`Connecting to ${espUrl}/data ...`);
+      pollOnce();
+    }
+
+    function switchToDemo() {
+      stopPolling();
+      mode = 'demo';
+      demoControls.hidden = false;
+      disconnectBtn.hidden = true;
+      setBadge('Demo Mode', 'demo');
+      setMsg('Demo Mode active. Enter your ESP32 IP to switch to live data.');
+    }
+
+    async function refillRoll() {
+      ensureAudio();
+      const newMax = parseInt(maxInput.value, 10);
+      if (isNaN(newMax) || newMax < 1) {
+        setMsg('Roll size must be at least 1 圈.', 'error');
+        return;
+      }
+
+      if (mode === 'demo') {
+        maxSpins = newMax;
+        totalSpins = 0;
+        shortUses = 0;
+        longUses = 0;
+        remaining = newMax;
+        silenced = false;
+        setMsg(`Demo roll refilled to ${newMax} 圈.`, 'ok');
+        render();
+        return;
+      }
+
+      // Live ESP32 reset
+      stopPolling();
+      refillBtn.disabled = true;
+      refillAlarmBtn.disabled = true;
+      try {
+        const res = await fetch(`${espUrl}/reset?max=${encodeURIComponent(newMax)}`, {
+          method: 'POST'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        maxSpins = newMax;
+        totalSpins = 0;
+        shortUses = 0;
+        longUses = 0;
+        remaining = newMax;
+        silenced = false;
+        setMsg(`ESP32 reset! Roll refilled to ${newMax} 圈.`, 'ok');
+        render();
+      } catch (err) {
+        setMsg(`Reset failed — could not reach ${espUrl}/reset.`, 'error');
+      } finally {
+        refillBtn.disabled = false;
+        refillAlarmBtn.disabled = false;
+        if (mode === 'live') {
+          pollTimer = setTimeout(pollOnce, 400);
+        }
+      }
+    }
+
+    // Unlock browser audio on first tap/click anywhere
+    document.addEventListener('pointerdown', ensureAudio, { once: true });
+    soundBtn.addEventListener('click', ensureAudio);
+
+    connectBtn.addEventListener('click', connectToEsp);
+    espUrlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') connectToEsp();
+    });
+    disconnectBtn.addEventListener('click', switchToDemo);
+
+    silenceBtn.addEventListener('click', () => {
+      silenced = true;
+      updateAlarmState();
+    });
+    refillBtn.addEventListener('click', refillRoll);
+    refillAlarmBtn.addEventListener('click', refillRoll);
+
+    demoMinus1.addEventListener('click', () => {
+      ensureAudio();
+      if (remaining > 0) {
+        totalSpins += 1;
+        shortUses += 1;
+        remaining = Math.max(0, maxSpins - totalSpins);
+        render();
+      }
+    });
+
+    demoMinus2.addEventListener('click', () => {
+      ensureAudio();
+      if (remaining > 0) {
+        totalSpins += 2;
+        longUses += 1;
+        remaining = Math.max(0, maxSpins - totalSpins);
+        render();
+      }
+    });
+
+    demoZero.addEventListener('click', () => {
+      ensureAudio();
+      totalSpins = maxSpins;
+      remaining = 0;
+      silenced = false;
+      render();
+    });
+
+    loadSavedUrl();
+    render();
+  </script>
+</body>
+</html>
