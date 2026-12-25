@@ -13,9 +13,9 @@
       --border: #e2e8f0;
       --primary: #0284c7;
       --primary-hover: #0369a1;
-      --danger: #dc2626;
       --warn: #d97706;
       --ok: #16a34a;
+      --danger: #dc2626;
     }
 
     * {
@@ -49,6 +49,12 @@
       to   { background: #ef4444; }
     }
 
+    @keyframes countBump {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(0.9); }
+      100% { transform: scale(1); }
+    }
+
     .app {
       width: 100%;
       max-width: 480px;
@@ -67,63 +73,6 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
 
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      background: #f1f5f9;
-      color: #334155;
-      border: 1px solid var(--border);
-    }
-
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #94a3b8;
-    }
-
-    .pill.live .dot { background: var(--ok); }
-    .pill.retry .dot { background: var(--warn); }
-    .pill.demo .dot { background: var(--primary); }
-
-    body.alarm .pill,
-    body.alarm-silenced .pill {
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.3);
-    }
-
-    .sound-btn {
-      background: transparent;
-      color: inherit;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    body.alarm .sound-btn,
-    body.alarm-silenced .sound-btn {
-      border-color: rgba(255, 255, 255, 0.35);
-      color: #fff;
-    }
-
     .alarm-banner {
       background: #ffffff;
       color: #b91c1c;
@@ -135,6 +84,41 @@
       border-radius: 999px;
       display: inline-block;
       margin-bottom: 10px;
+    }
+
+    .counter-click {
+      display: block;
+      width: 100%;
+      border: none;
+      background: transparent;
+      font: inherit;
+      color: inherit;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      border-radius: 18px;
+      padding: 10px 12px 12px;
+      margin-bottom: 14px;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .counter-click:hover {
+      background: rgba(15, 23, 42, 0.04);
+    }
+
+    .counter-click:active {
+      transform: scale(0.97);
+    }
+
+    .counter-click:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    body.alarm .counter-click:hover,
+    body.alarm-silenced .counter-click:hover {
+      background: rgba(255, 255, 255, 0.08);
     }
 
     .label {
@@ -158,6 +142,10 @@
       color: var(--text);
     }
 
+    .big-count.bump {
+      animation: countBump 0.16s ease;
+    }
+
     .big-count.low {
       color: var(--warn);
     }
@@ -171,12 +159,24 @@
       font-size: 19px;
       font-weight: 600;
       color: var(--muted);
-      margin-bottom: 16px;
     }
 
     body.alarm .unit,
     body.alarm-silenced .unit {
       color: rgba(255, 255, 255, 0.9);
+    }
+
+    .click-hint {
+      font-size: 12px;
+      color: var(--muted);
+      opacity: 0.75;
+      margin-top: 6px;
+    }
+
+    .alarm-controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
     }
 
     .stats {
@@ -213,63 +213,10 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .alarm-controls {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease;
-    }
-
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-
-    .btn-white {
-      background: #ffffff;
-      color: #b91c1c;
-      flex: 1;
-    }
-
-    .btn-outline-white {
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.5);
-      flex: 1;
-    }
-
-    .btn-soft {
-      background: #e2e8f0;
-      color: #0f172a;
-      font-size: 14px;
-      padding: 10px 12px;
-    }
-
-    .btn-danger-soft {
-      background: #fee2e2;
-      color: #b91c1c;
-      font-size: 14px;
-      padding: 10px 12px;
-    }
-
     .section {
       text-align: left;
       border-top: 1px solid var(--border);
       padding-top: 16px;
-      margin-top: 16px;
     }
 
     body.alarm .section,
@@ -297,8 +244,7 @@
       align-items: center;
     }
 
-    input[type="text"],
-    input[type="number"] {
+    input[type="text"] {
       flex: 1;
       min-width: 0;
       padding: 11px 12px;
@@ -309,32 +255,49 @@
       color: #0f172a;
     }
 
-    input[type="number"] {
-      max-width: 96px;
-      text-align: center;
+    input[type="text"].invalid {
+      border-color: var(--danger);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 15px;
       font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
     }
 
-    .demo-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      white-space: nowrap;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-primary.connected {
+      background: var(--ok);
     }
 
-    .msg {
-      margin-top: 10px;
-      font-size: 13px;
-      line-height: 1.4;
-      color: var(--muted);
-      min-height: 18px;
+    .btn-primary.retry {
+      background: var(--warn);
     }
 
-    .msg.error { color: #dc2626; font-weight: 600; }
-    .msg.ok { color: #15803d; font-weight: 600; }
+    .btn-white {
+      background: #ffffff;
+      color: #b91c1c;
+      flex: 1;
+    }
 
-    body.alarm .msg,
-    body.alarm-silenced .msg {
+    .btn-outline-white {
+      background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      flex: 1;
     }
 
     [hidden] { display: none !important; }
@@ -342,18 +305,19 @@
 </head>
 <body>
   <main class="app">
-    <div class="top-bar">
-      <div class="pill demo" id="statusBadge">
-        <span class="dot"></span>
-        <span id="statusText">Demo Mode</span>
-      </div>
-      <button class="sound-btn" id="soundBtn" type="button">Sound: Tap to enable</button>
-    </div>
-
     <div class="alarm-banner" id="alarmBanner" hidden>Refill Needed!</div>
-    <div class="label">Paper Remaining</div>
-    <div class="big-count" id="countDisplay">10</div>
-    <div class="unit" id="maxLabel">圈 left (out of 10)</div>
+
+    <button
+      type="button"
+      class="counter-click"
+      id="counterClick"
+      aria-label="Click to subtract 1 圈"
+    >
+      <div class="label">Paper Remaining</div>
+      <div class="big-count" id="countDisplay">10</div>
+      <div class="unit" id="maxLabel">圈 left (out of 10)</div>
+      <div class="click-hint" id="clickHint">Click to -1 圈</div>
+    </button>
 
     <div class="alarm-controls" id="alarmControls" hidden>
       <button class="btn btn-outline-white" id="silenceBtn" type="button">Silence Alarm</button>
@@ -380,36 +344,16 @@
       <div class="row">
         <input id="espUrlInput" type="text" placeholder="e.g. 192.168.1.105" />
         <button class="btn btn-primary" id="connectBtn" type="button">Connect</button>
-        <button class="btn btn-soft" id="disconnectBtn" type="button" hidden>Demo</button>
-      </div>
-      <div class="msg" id="msgBox">Enter the IP shown in Arduino Serial Monitor (same 2.4 GHz Wi-Fi).</div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">Roll Size &amp; Refill</div>
-      <div class="row">
-        <input id="maxInput" type="number" min="1" max="999" value="10" aria-label="Full roll spins" />
-        <button class="btn btn-primary" id="refillBtn" type="button" style="flex:1;">Refill / Reset Roll</button>
-      </div>
-    </div>
-
-    <div class="section" id="demoControls">
-      <div class="section-title">Demo Test Buttons</div>
-      <div class="demo-row">
-        <button class="btn btn-soft" id="demoMinus1" type="button">-1 圈</button>
-        <button class="btn btn-soft" id="demoMinus2" type="button">-2 圈</button>
-        <button class="btn btn-danger-soft" id="demoZero" type="button">Test 0</button>
       </div>
     </div>
   </main>
 
   <script>
-    const statusBadge = document.getElementById('statusBadge');
-    const statusText = document.getElementById('statusText');
-    const soundBtn = document.getElementById('soundBtn');
     const alarmBanner = document.getElementById('alarmBanner');
+    const counterClick = document.getElementById('counterClick');
     const countDisplay = document.getElementById('countDisplay');
     const maxLabel = document.getElementById('maxLabel');
+    const clickHint = document.getElementById('clickHint');
     const alarmControls = document.getElementById('alarmControls');
     const silenceBtn = document.getElementById('silenceBtn');
     const refillAlarmBtn = document.getElementById('refillAlarmBtn');
@@ -418,14 +362,6 @@
     const longStat = document.getElementById('longStat');
     const espUrlInput = document.getElementById('espUrlInput');
     const connectBtn = document.getElementById('connectBtn');
-    const disconnectBtn = document.getElementById('disconnectBtn');
-    const msgBox = document.getElementById('msgBox');
-    const maxInput = document.getElementById('maxInput');
-    const refillBtn = document.getElementById('refillBtn');
-    const demoControls = document.getElementById('demoControls');
-    const demoMinus1 = document.getElementById('demoMinus1');
-    const demoMinus2 = document.getElementById('demoMinus2');
-    const demoZero = document.getElementById('demoZero');
 
     let mode = 'demo'; // 'demo' | 'live'
     let espUrl = '';
@@ -435,6 +371,12 @@
     let longUses = 0;
     let remaining = 10;
     let silenced = false;
+
+    // Preserves manual clicks while connected so 1s polling won't overwrite them
+    let espTotalSpins = 0;
+    let espShortUses = 0;
+    let espLongUses = 0;
+    let manualOffset = 0;
 
     let audioCtx = null;
     let alarmTimer = null;
@@ -455,45 +397,41 @@
       } catch (e) {}
     }
 
-    function setMsg(text, type = '') {
-      msgBox.textContent = text;
-      msgBox.className = type ? 'msg ' + type : 'msg';
-    }
-
-    function setBadge(text, stateClass) {
-      statusText.textContent = text;
-      statusBadge.className = 'pill ' + stateClass;
+    function setConnectState(text, stateClass = '') {
+      connectBtn.textContent = text;
+      connectBtn.className = stateClass ? `btn btn-primary ${stateClass}` : 'btn btn-primary';
     }
 
     function ensureAudio() {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-      if (audioCtx && audioCtx.state === 'running') {
-        soundBtn.textContent = 'Sound: Ready';
-      }
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      } catch (e) {}
     }
 
     function playBeepPair() {
-      if (!audioCtx || audioCtx.state !== 'running') return;
-      const now = audioCtx.currentTime;
-      [880, 660].forEach((freq, i) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(freq, now + i * 0.22);
-        gain.gain.setValueAtTime(0.001, now + i * 0.22);
-        gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.22 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.22 + 0.19);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now + i * 0.22);
-        osc.stop(now + i * 0.22 + 0.2);
-      });
+      try {
+        if (!audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+        [880, 660].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, now + i * 0.22);
+          gain.gain.setValueAtTime(0.001, now + i * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.22 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.22 + 0.19);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.22);
+          osc.stop(now + i * 0.22 + 0.2);
+        });
+      } catch (e) {}
     }
 
     function startAlarmSound() {
@@ -542,10 +480,33 @@
     function render() {
       countDisplay.textContent = remaining;
       maxLabel.textContent = `圈 left (out of ${maxSpins})`;
+      clickHint.hidden = remaining <= 0;
       usedStat.textContent = `${totalSpins} 圈`;
       shortStat.textContent = shortUses;
       longStat.textContent = longUses;
       updateAlarmState();
+    }
+
+    function subtractOne() {
+      ensureAudio();
+      if (remaining <= 0) return;
+
+      if (mode === 'live') {
+        manualOffset += 1;
+        totalSpins = espTotalSpins + manualOffset;
+        shortUses = espShortUses + manualOffset;
+        longUses = espLongUses;
+      } else {
+        totalSpins += 1;
+        shortUses += 1;
+      }
+
+      remaining = Math.max(0, maxSpins - totalSpins);
+      render();
+
+      countDisplay.classList.remove('bump');
+      void countDisplay.offsetWidth;
+      countDisplay.classList.add('bump');
     }
 
     function normalizeEspUrl(raw) {
@@ -585,21 +546,29 @@
         const d = await res.json();
         if (mySession !== sessionId) return;
 
-        maxSpins = Number(d.max ?? maxSpins);
-        totalSpins = Number(d.spins ?? 0);
-        shortUses = Number(d.short ?? 0);
-        longUses = Number(d.long ?? 0);
-        remaining = typeof d.remaining === 'number'
-          ? Math.max(0, d.remaining)
-          : Math.max(0, maxSpins - totalSpins);
+        const newEspTotal = Number(d.spins ?? 0);
+        const newEspShort = Number(d.short ?? 0);
+        const newEspLong = Number(d.long ?? 0);
 
-        setBadge('ESP32 Live', 'live');
-        setMsg(`Synced with ${espUrl}`, 'ok');
+        if (newEspTotal < espTotalSpins) {
+          manualOffset = 0;
+        }
+
+        maxSpins = Number(d.max ?? maxSpins);
+        espTotalSpins = newEspTotal;
+        espShortUses = newEspShort;
+        espLongUses = newEspLong;
+
+        totalSpins = espTotalSpins + manualOffset;
+        shortUses = espShortUses + manualOffset;
+        longUses = espLongUses;
+        remaining = Math.max(0, maxSpins - totalSpins);
+
+        setConnectState('Connected', 'connected');
         render();
       } catch (err) {
         if (mySession !== sessionId) return;
-        setBadge('Reconnecting', 'retry');
-        setMsg(`Can't reach ${espUrl}/data — check Wi-Fi, IP, or allow local network access.`, 'error');
+        setConnectState('Retry', 'retry');
       } finally {
         clearTimeout(timeout);
         if (activeController === controller) activeController = null;
@@ -613,76 +582,66 @@
       ensureAudio();
       const cleaned = normalizeEspUrl(espUrlInput.value);
       if (!cleaned) {
-        setMsg('Please enter your ESP32 IP address first (e.g. 192.168.1.105).', 'error');
+        espUrlInput.classList.add('invalid');
+        espUrlInput.focus();
         return;
       }
       if (window.location.protocol === 'https:' && cleaned.startsWith('http://')) {
-        setMsg('Open this file directly from your Mac (file://) — HTTPS pages block HTTP ESP32 devices.', 'error');
+        alert('Open this index.html file directly from your computer (file://) to connect to your ESP32.');
         return;
       }
 
+      espUrlInput.classList.remove('invalid');
       stopPolling();
+      manualOffset = 0;
+      espTotalSpins = 0;
+      espShortUses = 0;
+      espLongUses = 0;
       espUrl = cleaned;
       espUrlInput.value = cleaned;
       saveUrl(cleaned);
       mode = 'live';
-      demoControls.hidden = true;
-      disconnectBtn.hidden = false;
-      setBadge('Connecting...', 'retry');
-      setMsg(`Connecting to ${espUrl}/data ...`);
+      setConnectState('Connecting...', 'retry');
       pollOnce();
-    }
-
-    function switchToDemo() {
-      stopPolling();
-      mode = 'demo';
-      demoControls.hidden = false;
-      disconnectBtn.hidden = true;
-      setBadge('Demo Mode', 'demo');
-      setMsg('Demo Mode active. Enter your ESP32 IP to switch to live data.');
     }
 
     async function refillRoll() {
       ensureAudio();
-      const newMax = parseInt(maxInput.value, 10);
-      if (isNaN(newMax) || newMax < 1) {
-        setMsg('Roll size must be at least 1 圈.', 'error');
-        return;
-      }
 
       if (mode === 'demo') {
-        maxSpins = newMax;
+        manualOffset = 0;
+        espTotalSpins = 0;
+        espShortUses = 0;
+        espLongUses = 0;
         totalSpins = 0;
         shortUses = 0;
         longUses = 0;
-        remaining = newMax;
+        remaining = maxSpins;
         silenced = false;
-        setMsg(`Demo roll refilled to ${newMax} 圈.`, 'ok');
         render();
         return;
       }
 
-      // Live ESP32 reset
       stopPolling();
-      refillBtn.disabled = true;
       refillAlarmBtn.disabled = true;
       try {
-        const res = await fetch(`${espUrl}/reset?max=${encodeURIComponent(newMax)}`, {
+        const res = await fetch(`${espUrl}/reset?max=${encodeURIComponent(maxSpins)}`, {
           method: 'POST'
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        maxSpins = newMax;
+        manualOffset = 0;
+        espTotalSpins = 0;
+        espShortUses = 0;
+        espLongUses = 0;
         totalSpins = 0;
         shortUses = 0;
         longUses = 0;
-        remaining = newMax;
+        remaining = maxSpins;
         silenced = false;
-        setMsg(`ESP32 reset! Roll refilled to ${newMax} 圈.`, 'ok');
         render();
       } catch (err) {
-        setMsg(`Reset failed — could not reach ${espUrl}/reset.`, 'error');
+        setConnectState('Retry', 'retry');
       } finally {
-        refillBtn.disabled = false;
         refillAlarmBtn.disabled = false;
         if (mode === 'live') {
           pollTimer = setTimeout(pollOnce, 400);
@@ -690,50 +649,18 @@
       }
     }
 
-    // Unlock browser audio on first tap/click anywhere
     document.addEventListener('pointerdown', ensureAudio, { once: true });
-    soundBtn.addEventListener('click', ensureAudio);
-
+    counterClick.addEventListener('click', subtractOne);
     connectBtn.addEventListener('click', connectToEsp);
+    espUrlInput.addEventListener('input', () => espUrlInput.classList.remove('invalid'));
     espUrlInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') connectToEsp();
     });
-    disconnectBtn.addEventListener('click', switchToDemo);
-
     silenceBtn.addEventListener('click', () => {
       silenced = true;
       updateAlarmState();
     });
-    refillBtn.addEventListener('click', refillRoll);
     refillAlarmBtn.addEventListener('click', refillRoll);
-
-    demoMinus1.addEventListener('click', () => {
-      ensureAudio();
-      if (remaining > 0) {
-        totalSpins += 1;
-        shortUses += 1;
-        remaining = Math.max(0, maxSpins - totalSpins);
-        render();
-      }
-    });
-
-    demoMinus2.addEventListener('click', () => {
-      ensureAudio();
-      if (remaining > 0) {
-        totalSpins += 2;
-        longUses += 1;
-        remaining = Math.max(0, maxSpins - totalSpins);
-        render();
-      }
-    });
-
-    demoZero.addEventListener('click', () => {
-      ensureAudio();
-      totalSpins = maxSpins;
-      remaining = 0;
-      silenced = false;
-      render();
-    });
 
     loadSavedUrl();
     render();
